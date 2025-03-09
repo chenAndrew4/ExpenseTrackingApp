@@ -25,10 +25,11 @@ public class ExpenseCalculator {
     }
 
     // Get total cost for a specific date.
-    public static BigDecimal getTotalCostByDate(Map<Category, List<Expense>> expenseMap, LocalDate date) {
+    public static BigDecimal getTotalCostByDate(Map<Category, List<Expense>> expenseMap,int year, int month, int date) {
         BigDecimal total = BigDecimal.ZERO;
         for (Expense expense : flattenExpenses(expenseMap)) {
-            if (expense.getExpenseDate().equals(date)) {
+            LocalDate d = expense.getExpenseDate();
+            if (d.getYear() == year && d.getMonthValue() == month && d.getDayOfMonth() == date) {
                 total = total.add(expense.getCost());
             }
         }
@@ -39,7 +40,8 @@ public class ExpenseCalculator {
     public static List<Expense> getExpensesByDate(Map<Category, List<Expense>> expenseMap,  int year, int month, int date) {
         List<Expense> result = new ArrayList<>();
         for (Expense expense : flattenExpenses(expenseMap)) {
-            if (expense.getExpenseDate().equals(date)) {
+            LocalDate d = expense.getExpenseDate();
+            if (d.getYear() == year && d.getMonthValue() == month && d.getDayOfMonth() == date) {
                 result.add(expense);
             }
         }
@@ -155,5 +157,23 @@ public class ExpenseCalculator {
             }
         }
     }
+
+    public static String getOrdinal(int number) {
+        if (number <= 0) {
+            throw new IllegalArgumentException("Number must be positive");
+        }
+        // Special cases for 11, 12, and 13: they always use "th"
+        if (number % 100 >= 11 && number % 100 <= 13) {
+            return number + "th";
+        }
+        // Otherwise, use based on the last digit.
+        switch (number % 10) {
+            case 1: return number + "st";
+            case 2: return number + "nd";
+            case 3: return number + "rd";
+            default: return number + "th";
+        }
+    }
+
 
 }

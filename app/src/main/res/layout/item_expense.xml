@@ -115,7 +115,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/delete_option"
-                    android:backgroundTint="@color/grey"
+                    android:backgroundTint="@color/black"
                     android:layout_marginStart="10sp" />
 
             </LinearLayout>

@@ -70,7 +70,6 @@ public class ExpenseRecyclerAdapter extends RecyclerView.Adapter<ExpenseRecycler
         private TextView expenseCategory;
         private TextView expenseReason;
         private TextView expenseNotes;
-
         private Button buttonEdit, buttonDelete;
         private LinearLayout expandableLayout;
         private CardView cardView;
@@ -89,13 +88,10 @@ public class ExpenseRecyclerAdapter extends RecyclerView.Adapter<ExpenseRecycler
             cardView = itemView.findViewById(R.id.item_expense_card_view);
         }
 
-        /**
-         * Bind the Expense object's data to the UI elements.
-         */
         public void bind(Expense expense, final int position, final OnExpenseItemClickListener listener, boolean isExpanded) {
             expenseName.setText(expense.getExpenseName());
             expenseDate.setText(expense.getExpenseDate().toString());
-            expenseCost.setText(String.valueOf(expense.getCost().setScale(2, RoundingMode.HALF_UP)));
+            expenseCost.setText( "$" + String.valueOf(expense.getCost().setScale(2, RoundingMode.HALF_UP)));
             expenseCategory.setText(expense.getCategory().toString());
             expenseReason.setText(expense.getReason());
             expenseNotes.setText(expense.getNotes());
@@ -133,14 +129,15 @@ public class ExpenseRecyclerAdapter extends RecyclerView.Adapter<ExpenseRecycler
                 @Override
                 public void onClick(View v) {
                     // Handle edit action
-                    listener.onExpenseItemClick(expense, position); // Or a specific edit callback
+                    listener.onExpenseItemClick(expense, position, false);
+                    notifyItemChanged(position);
                 }
             });
             buttonDelete.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     // Handle delete action
-                    listener.onExpenseItemClick(expense, position);
+                    listener.onExpenseItemClick(expense, position, true);
                 }
             });
 
