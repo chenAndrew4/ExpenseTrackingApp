@@ -3,18 +3,20 @@ package com.cs453.expensetrackingapp;
 import android.util.Log;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class ExpenseCalculator {
-
 
     // Helper method: Flatten the map of expenses (grouped by Category) into a single List.
     public static List<Expense> flattenExpenses(Map<Category, List<Expense>> expenseMap) {
@@ -95,6 +97,57 @@ public class ExpenseCalculator {
         return result;
     }
 
+    public static BigDecimal getDayCategoryAverageCost(Map<Category, List<Expense>> expenseMap, int year, int month, int day) {
+        List<Expense> allExpenses = flattenExpenses(expenseMap);
+        BigDecimal total = BigDecimal.ZERO;
+        Set<Category> distinctCategories = new HashSet<>();
+        for (Expense expense : allExpenses) {
+            LocalDate date = expense.getExpenseDate();
+            if (date.getYear() == year && date.getMonthValue() == month && date.getDayOfMonth() == day) {
+                total = total.add(expense.getCost());
+                distinctCategories.add(expense.getCategory());
+            }
+        }
+        if (distinctCategories.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+        return total.divide(BigDecimal.valueOf(distinctCategories.size()), 2, RoundingMode.HALF_UP);
+    }
+
+    public static BigDecimal getMonthCategoryAverageCost(Map<Category, List<Expense>> expenseMap, int year, int month) {
+        List<Expense> allExpenses = flattenExpenses(expenseMap);
+        BigDecimal total = BigDecimal.ZERO;
+        Set<Category> distinctCategories = new HashSet<>();
+        for (Expense expense : allExpenses) {
+            LocalDate date = expense.getExpenseDate();
+            if (date.getYear() == year && date.getMonthValue() == month) {
+                total = total.add(expense.getCost());
+                distinctCategories.add(expense.getCategory());
+            }
+        }
+        if (distinctCategories.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+        return total.divide(BigDecimal.valueOf(distinctCategories.size()), 2, RoundingMode.HALF_UP);
+    }
+
+    public static BigDecimal getYearCategoryAverageCost(Map<Category, List<Expense>> expenseMap, int year) {
+        List<Expense> allExpenses = flattenExpenses(expenseMap);
+        BigDecimal total = BigDecimal.ZERO;
+        Set<Category> distinctCategories = new HashSet<>();
+        for (Expense expense : allExpenses) {
+            LocalDate date = expense.getExpenseDate();
+            if (date.getYear() == year) {
+                total = total.add(expense.getCost());
+                distinctCategories.add(expense.getCategory());
+            }
+        }
+        if (distinctCategories.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+        return total.divide(BigDecimal.valueOf(distinctCategories.size()), 2, RoundingMode.HALF_UP);
+    }
+
     /**
      * For a given year, returns a list of 12 lists.
      * Each inner list contains expenses for a month (index 0: January, index 11: December).
@@ -116,70 +169,7 @@ public class ExpenseCalculator {
         return monthlyExpenses;
     }
 
-    public static Map<Category, List<Expense>> groupExpensesByYear(List<Expense> expenses, int year) {
-        Map<Category, List<Expense>> result = new HashMap<>();
-        for (Expense expense : expenses) {
-            if (expense.getExpenseDate().getYear() == year) {
-                result.computeIfAbsent(expense.getCategory(), k -> new ArrayList<>()).add(expense);
-            }
-        }
-        return result;
-    }
-
-    public static Map<Category, List<Expense>> groupExpensesByMonth(List<Expense> expenses, int year, int month) {
-        Map<Category, List<Expense>> result = new HashMap<>();
-        for (Expense expense : expenses) {
-            LocalDate date = expense.getExpenseDate();
-            if (date.getYear() == year && date.getMonthValue() == month) {
-                result.computeIfAbsent(expense.getCategory(), k -> new ArrayList<>()).add(expense);
-            }
-        }
-        return result;
-    }
-
-    public static Map<Category, List<Expense>> groupExpensesByDay(List<Expense> expenses, int year, int month, int day) {
-        Map<Category, List<Expense>> result = new HashMap<>();
-        for (Expense expense : expenses) {
-            LocalDate date = expense.getExpenseDate();
-            if (date.getYear() == year && date.getMonthValue() == month && date.getDayOfMonth() == day) {
-                result.computeIfAbsent(expense.getCategory(), k -> new ArrayList<>()).add(expense);
-            }
-        }
-        return result;
-    }
-
-    public static List<Expense> generateFakeCurrentMonthExpenses(int count) {
-        List<Expense> expenses = new ArrayList<>();
-        Random random = new Random();
-        LocalDate today = LocalDate.now();
-        int year = today.getYear();
-        int month = today.getMonthValue();
-
-        // Define default category names
-        String[] defaultCategories = {"FOOD", "TRANSPORTATION", "ENTERTAINMENT", "UTILITIES", "HEALTH", "OTHER"};
-
-        for (int i = 0; i < count; i++) {
-            // Random day between 1 and 28 (for simplicity)
-            int day = random.nextInt(28) + 1;
-            LocalDate date = LocalDate.of(year, month, day);
-
-            String expenseName = "Expense " + (i + 1);
-            // Pick a random category
-            String categoryName = defaultCategories[random.nextInt(defaultCategories.length)];
-            Category category = Category.valueOf(categoryName);
-
-            // Random cost between 10 and 100
-            BigDecimal cost = BigDecimal.valueOf(10 + random.nextDouble() * 90);
-            String reason = "Reason for " + expenseName;
-            String notes = "Notes for " + expenseName;
-
-            Expense expense = new Expense(date, expenseName, category, cost, reason, notes);
-            expenses.add(expense);
-        }
-        return expenses;
-    }
-
-    // (Optional) For debugging: Print the map contents.
+    // For debugging: Print the map contents.
     public static void printExpenseMap(Map<Category, List<Expense>> expenseMap) {
         for (Map.Entry<Category, List<Expense>> entry : expenseMap.entrySet()) {
             Log.d("map info","Category: " + entry.getKey());

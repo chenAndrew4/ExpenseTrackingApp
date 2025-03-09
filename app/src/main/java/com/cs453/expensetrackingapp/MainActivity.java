@@ -1,6 +1,7 @@
 package com.cs453.expensetrackingapp;
 
 import android.app.DatePickerDialog;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -28,6 +29,7 @@ import java.math.RoundingMode;
 import java.text.DateFormatSymbols;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -43,10 +45,10 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
     private ViewPager2 viewPager;
     private TabLayout tabLayout;
     private Button btnMonthPicker;
-    private TextView tvPickMode, tvTotalBottom; // This is the TextView that toggles between "Pick a month" and "Pick a day"
+    private TextView tvPickMode, tvTotalBottom, tvAverageBottom; // This is the TextView that toggles between "Month" and "Day Mode"
     private Toolbar toolbar;
     private TabLayoutMediator tabMediator;
-    // Mode flag: true for Month mode, false for Day mode.
+    // Mode flag: true for Month, false for Day mode.
     private boolean isMonthMode = true;
     // Selected year and month for which we display data.
     private int currentYear = LocalDate.now().getYear();
@@ -58,6 +60,8 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
     private ExpensePageAdapter expensePageAdapter;
     private ExpenseDayPageAdapter expenseDayPageAdapter;
     private boolean groupByCategory;
+    private Drawable monthIcon;
+    private Drawable dayIcon;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,12 +78,15 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
 
         // Find views from layout.
         btnMonthPicker = findViewById(R.id.btn_month_picker);
-        // tvPickMode is the TextView that shows "Pick a month" or "Pick a day"
+        // tvPickMode is the TextView that shows "Month" or "Day Mode"
         tvPickMode = findViewById(R.id.tv_pick_a_month);
         tabLayout = findViewById(R.id.tab_layout);
         viewPager = findViewById(R.id.view_pager_expenses);
+        monthIcon = ContextCompat.getDrawable(this, R.drawable.calendar_view_month_24px);
+        dayIcon = ContextCompat.getDrawable(this, R.drawable.calendar_view_day_24px);
         // Find the total TextViews.
         tvTotalBottom = findViewById(R.id.tv_total_bottom);
+        tvAverageBottom = findViewById(R.id.tv_average_bottom);
 
 
         // Set initial values based on current date.
@@ -88,9 +95,11 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
         currentDay = LocalDate.now().getDayOfMonth();
         String currentMonthName = new DateFormatSymbols().getMonths()[selectedMonth - 1];
         btnMonthPicker.setText(currentYear + " - " + currentMonthName);
-        tvPickMode.setText("Pick a month");
+        tvPickMode.setText("Month");
+        tvPickMode.setCompoundDrawablesRelativeWithIntrinsicBounds(null, monthIcon, null, null);
 
-        // Start in Month mode.
+
+        // Start in Month.
         groupByCategory = false;
         int pageCount = (currentYear == LocalDate.now().getYear()) ? selectedMonth : 12;
         setMonthMode(pageCount, currentYear, selectedMonth);
@@ -100,14 +109,16 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
         // Toggle tvPickMode on click.
         tvPickMode.setOnClickListener(v -> {
             // Toggle mode.
-            if (tvPickMode.getText().toString().trim().equalsIgnoreCase("Pick a month")) {
+            if (tvPickMode.getText().toString().trim().equalsIgnoreCase("Month")) {
                 // Switch to Day mode.
-                tvPickMode.setText("Pick a day");
+                tvPickMode.setText("Day");
+                tvPickMode.setCompoundDrawablesRelativeWithIntrinsicBounds(null, dayIcon, null, null);
                 // In Day mode, use ExpenseDayPageAdapter for the selected month.
                 switchToDayMode(currentYear, selectedMonth, selectedDay);
             } else {
-                // Switch back to Month mode.
-                tvPickMode.setText("Pick a month");
+                // Switch back to Month.
+                tvPickMode.setText("Month");
+                tvPickMode.setCompoundDrawablesRelativeWithIntrinsicBounds(null, monthIcon, null, null);
                 int newPageCount = (currentYear == LocalDate.now().getYear()) ? currentMonth : 12;
                 setMonthMode(newPageCount, currentYear, selectedMonth);
                 viewPager.setCurrentItem(selectedMonth - 1, false);
@@ -133,9 +144,9 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
                         String[] months = new DateFormatSymbols().getMonths();
                         btnMonthPicker.setText(currentYear + " - " + months[selectedMonth0]);
 
-                        // Recreate adapter based on month mode.
-                        if (tvPickMode.getText().toString().trim().equalsIgnoreCase("Pick a month")) {
-                            // Month mode.
+                        // Recreate adapter based on Month.
+                        if (tvPickMode.getText().toString().trim().equalsIgnoreCase("Month")) {
+                            // Month.
                             int newPageCount = (selectedYear < LocalDate.now().getYear())
                                     ? 12 : LocalDate.now().getMonthValue();
                             setMonthMode(newPageCount, currentYear, selectedMonth);
@@ -160,8 +171,8 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
             @Override
             public void onPageSelected(int position) {
                 String[] months = new DateFormatSymbols().getMonths();
-                if (tvPickMode.getText().toString().trim().equalsIgnoreCase("Pick a month")) {
-                    // Month mode.
+                if (tvPickMode.getText().toString().trim().equalsIgnoreCase("Month")) {
+                    // Month.
                     selectedMonth = position + 1;
                     btnMonthPicker.setText(currentYear + " - " + months[position]);
                     viewPager.setCurrentItem(position);
@@ -180,7 +191,8 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
         // top row shows monthly total for the selected month.
         String monthName = new DateFormatSymbols().getShortMonths()[selectedMonth - 1];
         toolbar.setTitle(monthName + " :\n$" + ExpenseCalculator.getTotalCostByMonth(map, selectedYear, selectedMonth).setScale(2, RoundingMode.HALF_UP).toString());
-        tvTotalBottom.setText( ExpenseCalculator.getOrdinal(selectedDay)  + " total: $" + ExpenseCalculator.getTotalCostByDate(map, selectedYear, selectedMonth, selectedDay).setScale(2, RoundingMode.HALF_UP).toString());
+        tvTotalBottom.setText( ExpenseCalculator.getOrdinal(selectedDay)  + " Total: $" + ExpenseCalculator.getTotalCostByDate(map, selectedYear, selectedMonth, selectedDay).setScale(2, RoundingMode.HALF_UP).toString());
+        tvAverageBottom.setText("Category Average: $" + ExpenseCalculator.getDayCategoryAverageCost(map, selectedYear, selectedMonth, selectedDay).setScale(2, RoundingMode.HALF_UP).toString());
     }
 
     private void updateTotalsForMonthMode(int selectedYear, int selectedMonth) {
@@ -188,10 +200,12 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
         toolbar.setTitle(selectedYear + " :\n$" + ExpenseCalculator.getTotalCostByYear(map, selectedYear).setScale(2, RoundingMode.HALF_UP).toString());
         // Bottom row shows monthly total for the selected month.
         String monthName = new DateFormatSymbols().getShortMonths()[selectedMonth - 1];
-        tvTotalBottom.setText(monthName + " : $" + ExpenseCalculator.getTotalCostByMonth(map, selectedYear, selectedMonth).setScale(2, RoundingMode.HALF_UP).toString());
+        String totalForMonth = ExpenseCalculator.getTotalCostByMonth(map, selectedYear, selectedMonth).setScale(2, RoundingMode.HALF_UP).toString();
+        tvTotalBottom.setText(monthName + " Total : $" + totalForMonth);
+        tvAverageBottom.setText("Category Average: $" + ExpenseCalculator.getMonthCategoryAverageCost(map, selectedYear, selectedMonth).setScale(2, RoundingMode.HALF_UP).toString());
     }
 
-    // Switch to Month mode: use ExpensePageAdapter.
+    // Switch to Month: use ExpensePageAdapter.
     private void setMonthMode(int pageCount, int year, int selectedMonth) {
         isMonthMode = true;
         expensePageAdapter = new ExpensePageAdapter(this, pageCount, year, this, groupByCategory);
@@ -204,13 +218,12 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
         });
         tabMediator.attach();
         updateTotalsForMonthMode(year, selectedMonth);
-//        updateMonthPickerButton(year, selectedMonth);
     }
 
     // Switch to Day mode for the given year and selected month.
     private void switchToDayMode(int year, int month, int day) {
         isMonthMode = false;
-        // Enable the toolbar back icon so user can return to Month mode.
+        // Enable the toolbar back icon so user can return to Month.
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
 
         // set up pager
@@ -235,7 +248,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
 
     private void updateMonthPickerButton(int year, int month, int day) {
         String monthName = new DateFormatSymbols().getMonths()[month - 1];
-        if (tvPickMode.getText().toString().trim().equalsIgnoreCase("Pick a month")) {
+        if (tvPickMode.getText().toString().trim().equalsIgnoreCase("Month")) {
             btnMonthPicker.setText(year + " - " + monthName);
         } else {
             btnMonthPicker.setText(ExpenseCalculator.getOrdinal(day) + " - " + monthName + " - " + year);
@@ -248,8 +261,8 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
         if (!groupByCategory) {
             menu.findItem(R.id.action_add_expense).setVisible(true);
             menu.findItem(R.id.action_category_view).setVisible(true);
-            menu.findItem(R.id.action_add_category).setVisible(false);
-            menu.findItem(R.id.action_edit_category).setVisible(false);
+            menu.findItem(R.id.action_add_category).setVisible(true);
+            menu.findItem(R.id.action_edit_category).setVisible(true);
             menu.findItem(R.id.action_default_view).setVisible(false);
         } else {
             // In category view mode, show add expense, add category, and default view options.
@@ -264,25 +277,25 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        // Inflate the overflow menu.
         getMenuInflater().inflate(R.menu.menu_options, menu);
         return true;
     }
 
-    // Handle toolbar back navigation to return to Month mode from Day mode.
+    // Handle toolbar back navigation to return to Month from Day mode.
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
         if (id == android.R.id.home) {
             if (!isMonthMode) {
-                // Switch back to Month mode.
+                // Switch back to Month.
                 int newPageCount = (currentYear < LocalDate.now().getYear())
                         ? 12 : LocalDate.now().getMonthValue();
                 setMonthMode(newPageCount, currentYear, selectedMonth);
                 viewPager.setCurrentItem(selectedMonth - 1, false);
                 // Hide the back icon.
                 Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
-                tvPickMode.setText("Pick a month");
+                tvPickMode.setText("Month");
+                tvPickMode.setCompoundDrawablesRelativeWithIntrinsicBounds(null, monthIcon,  null, null);
                 updateMonthPickerButton(currentYear, selectedMonth, currentDay);
                 updateTotalsForMonthMode(currentYear, selectedMonth);
                 invalidateOptionsMenu();
@@ -301,14 +314,15 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
                 viewPager.setCurrentItem(selectedMonth - 1, false);
                 // Hide the back icon.
                 Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
-                tvPickMode.setText("Pick a month");
+                tvPickMode.setText("Month");
+                tvPickMode.setCompoundDrawablesRelativeWithIntrinsicBounds(null, monthIcon,  null, null);
                 updateMonthPickerButton(currentYear, selectedMonth, currentDay);
                 updateTotalsForMonthMode(currentYear, selectedMonth);
             } else {
                 switchToDayMode(currentYear, selectedMonth, selectedDay);
                 // Hide the back icon.
                 Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
-                tvPickMode.setText("Pick a day");
+                tvPickMode.setText("Day");
                 updateMonthPickerButton(currentYear, selectedMonth, currentDay);
                 updateTotalsForDayMode(currentYear, selectedMonth, selectedDay);
             }
@@ -324,14 +338,16 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
                 viewPager.setCurrentItem(selectedMonth - 1, false);
                 // Hide the back icon.
                 Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
-                tvPickMode.setText("Pick a month");
+                tvPickMode.setText("Month");
+                tvPickMode.setCompoundDrawablesRelativeWithIntrinsicBounds(null, monthIcon,  null, null);
                 updateMonthPickerButton(currentYear, selectedMonth, currentDay);
                 updateTotalsForMonthMode(currentYear, selectedMonth);
             } else {
                 switchToDayMode(currentYear, selectedMonth, selectedDay);
                 // Hide the back icon.
                 Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
-                tvPickMode.setText("Pick a day");
+                tvPickMode.setText("Day");
+                tvPickMode.setCompoundDrawablesRelativeWithIntrinsicBounds(null, dayIcon,  null, null);
                 updateMonthPickerButton(currentYear, selectedMonth, currentDay);
                 updateTotalsForDayMode(currentYear, selectedMonth, selectedDay);
             }
@@ -434,7 +450,6 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
             Category newCategory = Category.valueOf(name);
             map.put(newCategory, new ArrayList<>());
             Toast.makeText(MainActivity.this, "Category created: " + newCategory.toString(), Toast.LENGTH_SHORT).show();
-            // Optionally update your UI that lists categories.
             dialog.dismiss();
         });
 
@@ -540,7 +555,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
             }
 
             // Refresh UI
-            if (tvPickMode.getText().toString().trim().equalsIgnoreCase("Pick a month")) {
+            if (tvPickMode.getText().toString().trim().equalsIgnoreCase("Month")) {
                 int newPageCount = (currentYear == LocalDate.now().getYear()) ? currentMonth : 12;
                 setMonthMode(newPageCount, currentYear, selectedMonth);
                 viewPager.setCurrentItem(selectedMonth - 1, false);
@@ -613,7 +628,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
 //            // Add expense to your data map (here we add it under its category; you may need to adjust how you update your data source).
 //            map.computeIfAbsent(Category.valueOf(categoryName), k -> new ArrayList<>()).add(expense);
 //            // Optionally, update your UI (e.g., refresh the current fragment/adapters).
-//            if(tvPickMode.getText().toString().trim().equalsIgnoreCase("Pick a month")){
+//            if(tvPickMode.getText().toString().trim().equalsIgnoreCase("Month Mode")){
 //                int newPageCount = (currentYear == LocalDate.now().getYear()) ? selectedMonth : 12;
 //                setMonthMode(newPageCount, currentYear, selectedMonth);
 //                viewPager.setCurrentItem(selectedMonth, false);
@@ -647,15 +662,15 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
         map = new HashMap<>();
         List<Category> categories = new ArrayList<>(Category.getAllCategories().values());
         Random random = new Random();
-        // Generate 600 fake expenses.
+        // Generate 600 fake expenses with dates before today.
+        LocalDate startDate = LocalDate.of(2020, 1, 1);
+        long daysBetween = ChronoUnit.DAYS.between(startDate, LocalDate.now()) + 1;
         for (int i = 0; i < 600; i++) {
             Category category = categories.get(random.nextInt(categories.size()));
-            int year = random.nextBoolean() ? 2024 : 2025;
-            int month = random.nextInt(12) + 1;
-            int day = random.nextInt(28) + 1;
-            LocalDate expenseDate = LocalDate.of(year, month, day);
+            int randomDays = random.nextInt((int) daysBetween);
+            LocalDate expenseDate = startDate.plusDays(randomDays);
             String expenseName = "Expense " + (i + 1);
-            java.math.BigDecimal cost = java.math.BigDecimal.valueOf(10 + random.nextDouble() * 90);
+            BigDecimal cost = BigDecimal.valueOf(10 + random.nextDouble() * 90);
             String reason = "Reason " + (i + 1);
             String notes = "Notes for expense " + (i + 1);
             Expense expense = new Expense(expenseDate, expenseName, category, cost, reason, notes);
@@ -665,7 +680,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
 
     public void refreshTotals() {
         // Depending on your current mode, recalc totals.
-        if (tvPickMode.getText().toString().trim().equalsIgnoreCase("Pick a month")) {
+        if (tvPickMode.getText().toString().trim().equalsIgnoreCase("Month")) {
             updateTotalsForMonthMode(currentYear, selectedMonth);
         } else {
             int currentDisplayedDay = viewPager.getCurrentItem() + 1;

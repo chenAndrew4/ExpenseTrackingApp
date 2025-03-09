@@ -57,7 +57,7 @@ public class CategoryRecyclerAdapter extends RecyclerView.Adapter<CategoryRecycl
     }
 
     public class CategoryViewHolder extends RecyclerView.ViewHolder {
-        private TextView tvCategoryName, tvTotalExpense;
+        private TextView tvCategoryName, tvTotalExpense, tvAverageExpense;
         private RecyclerView recyclerExpenseDetails;
         private CardView cardView;
 
@@ -66,6 +66,7 @@ public class CategoryRecyclerAdapter extends RecyclerView.Adapter<CategoryRecycl
             cardView = itemView.findViewById(R.id.card_category_expense);
             tvCategoryName = itemView.findViewById(R.id.tv_category_name);
             tvTotalExpense = itemView.findViewById(R.id.tv_total_expense);
+            tvAverageExpense = itemView.findViewById(R.id.tv_average_expense);
             recyclerExpenseDetails = itemView.findViewById(R.id.recycler_expense_details);
             recyclerExpenseDetails.setLayoutManager(new LinearLayoutManager(itemView.getContext()));
         }
@@ -73,7 +74,8 @@ public class CategoryRecyclerAdapter extends RecyclerView.Adapter<CategoryRecycl
         public void bind(CategoryExpenseGroup group, final int position, boolean isExpanded) {
             // Set the summary info.
             tvCategoryName.setText(group.getCategory().toString());
-            tvTotalExpense.setText("Total: $" + group.getTotalExpense().setScale(2, RoundingMode.HALF_UP).toString());
+            tvTotalExpense.setText("T: $" + group.getTotalExpense().setScale(2, RoundingMode.HALF_UP).toString());
+            tvAverageExpense.setText("Avg: $" + group.getAverageExpense());
 
             // Set up the inner RecyclerView using ExpenseDetailAdapter.
             CategoryExpenseDetailRecyclerAdapter detailAdapter = new CategoryExpenseDetailRecyclerAdapter(group.getExpenses());

@@ -1,10 +1,10 @@
 <resources>
-    <string name="app_name">ExpenseTrackingApp</string>
+    <string name="app_name">ExpenseTracker</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
-    <string name="delete_option">delete</string>
-    <string name="edit_option">edit</string>
-    <string name="save_option">save</string>
+    <string name="delete_option">Delete</string>
+    <string name="edit_option">Edit</string>
+    <string name="save_option">Save</string>
     <string name="add_expense">Add Expense</string>
     <string name="category_view">Category View</string>
     <string name="expense_view">Expense View</string>
