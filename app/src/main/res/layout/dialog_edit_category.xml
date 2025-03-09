@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <!-- Spinner to choose an existing category -->
+    <Spinner
+        android:id="@+id/spinner_existing_categories"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:prompt="@string/category_prompt"/>
+
+    <!-- EditText to enter new category name -->
+    <EditText
+        android:id="@+id/et_new_category_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="New Category Name"
+        android:backgroundTint="@color/white"
+        android:layout_marginTop="8dp" />
+
+    <!-- Row for Cancel and Save buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:layout_marginTop="20dp">
+
+        <Button
+            android:id="@+id/btn_cancel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Cancel" />
+
+        <Button
+            android:id="@+id/btn_save"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="20dp"
+            android:text="Save" />
+    </LinearLayout>
+</LinearLayout>

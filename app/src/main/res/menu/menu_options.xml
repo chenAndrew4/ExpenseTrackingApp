@@ -11,4 +11,22 @@
         android:title="@string/category_view"
         android:orderInCategory="101"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/action_add_category"
+        android:title="@string/add_category"
+        android:orderInCategory="102"
+        android:visible="false"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_edit_category"
+        android:title="@string/edit_category"
+        android:orderInCategory="103"
+        android:visible="false"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_default_view"
+        android:title="@string/expense_view"
+        android:orderInCategory="104"
+        android:visible="false"
+        app:showAsAction="never" />
 </menu>

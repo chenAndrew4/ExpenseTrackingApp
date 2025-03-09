@@ -46,23 +46,18 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
     private TextView tvPickMode, tvTotalBottom; // This is the TextView that toggles between "Pick a month" and "Pick a day"
     private Toolbar toolbar;
     private TabLayoutMediator tabMediator;
-
     // Mode flag: true for Month mode, false for Day mode.
     private boolean isMonthMode = true;
-
     // Selected year and month for which we display data.
     private int currentYear = LocalDate.now().getYear();
     private int selectedMonth = LocalDate.now().getMonthValue();
-
     private int currentMonth = LocalDate.now().getMonthValue();
-
     // For Day mode, we need the current day (if applicable)
     private int currentDay = LocalDate.now().getDayOfMonth();
-
     private int selectedDay = LocalDate.now().getDayOfMonth();
-
     private ExpensePageAdapter expensePageAdapter;
     private ExpenseDayPageAdapter expenseDayPageAdapter;
+    private boolean groupByCategory;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -96,6 +91,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
         tvPickMode.setText("Pick a month");
 
         // Start in Month mode.
+        groupByCategory = false;
         int pageCount = (currentYear == LocalDate.now().getYear()) ? selectedMonth : 12;
         setMonthMode(pageCount, currentYear, selectedMonth);
         viewPager.setCurrentItem(selectedMonth, false);
@@ -198,7 +194,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
     // Switch to Month mode: use ExpensePageAdapter.
     private void setMonthMode(int pageCount, int year, int selectedMonth) {
         isMonthMode = true;
-        expensePageAdapter = new ExpensePageAdapter(this, pageCount, year, this);
+        expensePageAdapter = new ExpensePageAdapter(this, pageCount, year, this, groupByCategory);
         viewPager.setAdapter(expensePageAdapter);
         // Set up TabLayoutMediator for month names.
         if (tabMediator != null) tabMediator.detach();
@@ -220,7 +216,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
         // set up pager
         int daysInMonth = YearMonth.of(year, month).lengthOfMonth();
         int pageCount = (LocalDate.now().getYear() == year && LocalDate.now().getMonthValue() == month && LocalDate.now().getDayOfMonth() == day ? day : daysInMonth);
-        expenseDayPageAdapter = new ExpenseDayPageAdapter(this, pageCount, year, month, this);
+        expenseDayPageAdapter = new ExpenseDayPageAdapter(this, pageCount, year, month, this, groupByCategory);
         viewPager.setAdapter(expenseDayPageAdapter);
 
         // Set up TabLayoutMediator for day numbers.
@@ -237,13 +233,33 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
 //        updateMonthPickerButton(year, selectedMonth);
     }
 
-    private void updateMonthPickerButton(int year, int month) {
+    private void updateMonthPickerButton(int year, int month, int day) {
         String monthName = new DateFormatSymbols().getMonths()[month - 1];
         if (tvPickMode.getText().toString().trim().equalsIgnoreCase("Pick a month")) {
             btnMonthPicker.setText(year + " - " + monthName);
         } else {
-            btnMonthPicker.setText(ExpenseCalculator.getOrdinal(currentDay) + " - " + monthName + " - " + year);
+            btnMonthPicker.setText(ExpenseCalculator.getOrdinal(day) + " - " + monthName + " - " + year);
         }
+    }
+
+    @Override
+    public boolean onPrepareOptionsMenu(Menu menu) {
+        // In default view mode, show add expense and category view options.
+        if (!groupByCategory) {
+            menu.findItem(R.id.action_add_expense).setVisible(true);
+            menu.findItem(R.id.action_category_view).setVisible(true);
+            menu.findItem(R.id.action_add_category).setVisible(false);
+            menu.findItem(R.id.action_edit_category).setVisible(false);
+            menu.findItem(R.id.action_default_view).setVisible(false);
+        } else {
+            // In category view mode, show add expense, add category, and default view options.
+            menu.findItem(R.id.action_add_expense).setVisible(true);
+            menu.findItem(R.id.action_category_view).setVisible(false);
+            menu.findItem(R.id.action_add_category).setVisible(true);
+            menu.findItem(R.id.action_edit_category).setVisible(true);
+            menu.findItem(R.id.action_default_view).setVisible(true);
+        }
+        return super.onPrepareOptionsMenu(menu);
     }
 
     @Override
@@ -252,7 +268,6 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
         getMenuInflater().inflate(R.menu.menu_options, menu);
         return true;
     }
-
 
     // Handle toolbar back navigation to return to Month mode from Day mode.
     @Override
@@ -268,18 +283,162 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
                 // Hide the back icon.
                 Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
                 tvPickMode.setText("Pick a month");
-                updateMonthPickerButton(currentYear, selectedMonth);
+                updateMonthPickerButton(currentYear, selectedMonth, currentDay);
                 updateTotalsForMonthMode(currentYear, selectedMonth);
+                invalidateOptionsMenu();
                 return true;
             }
         } else if (id == R.id.action_add_expense) {
             showAddEditExpenseDialog(null);
+            invalidateOptionsMenu();
             return true;
         } else if (id == R.id.action_category_view) {
-            Toast.makeText(this, "Category view selected", Toast.LENGTH_SHORT).show();
+            groupByCategory = true;
+            if (isMonthMode) {
+                int newPageCount = (currentYear < LocalDate.now().getYear())
+                        ? 12 : LocalDate.now().getMonthValue();
+                setMonthMode(newPageCount, currentYear, selectedMonth);
+                viewPager.setCurrentItem(selectedMonth - 1, false);
+                // Hide the back icon.
+                Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
+                tvPickMode.setText("Pick a month");
+                updateMonthPickerButton(currentYear, selectedMonth, currentDay);
+                updateTotalsForMonthMode(currentYear, selectedMonth);
+            } else {
+                switchToDayMode(currentYear, selectedMonth, selectedDay);
+                // Hide the back icon.
+                Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
+                tvPickMode.setText("Pick a day");
+                updateMonthPickerButton(currentYear, selectedMonth, currentDay);
+                updateTotalsForDayMode(currentYear, selectedMonth, selectedDay);
+            }
+            invalidateOptionsMenu();
+            return true;
+        } else if (id == R.id.action_default_view) {
+            // Switch back to default expense view.
+            groupByCategory = false;
+            if (isMonthMode) {
+                int newPageCount = (currentYear < LocalDate.now().getYear())
+                        ? 12 : LocalDate.now().getMonthValue();
+                setMonthMode(newPageCount, currentYear, selectedMonth);
+                viewPager.setCurrentItem(selectedMonth - 1, false);
+                // Hide the back icon.
+                Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
+                tvPickMode.setText("Pick a month");
+                updateMonthPickerButton(currentYear, selectedMonth, currentDay);
+                updateTotalsForMonthMode(currentYear, selectedMonth);
+            } else {
+                switchToDayMode(currentYear, selectedMonth, selectedDay);
+                // Hide the back icon.
+                Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
+                tvPickMode.setText("Pick a day");
+                updateMonthPickerButton(currentYear, selectedMonth, currentDay);
+                updateTotalsForDayMode(currentYear, selectedMonth, selectedDay);
+            }
+            invalidateOptionsMenu();
+            return true;
+        } else if (id == R.id.action_add_category) {
+            // Handle adding a new category.
+            showAddCategoryDialog();
+            return true;
+        } else if (id == R.id.action_edit_category) {
+            showEditCategoryDialog();
             return true;
         }
+
         return super.onOptionsItemSelected(item);
+    }
+
+    // Method to show a dialog for editing an existing category.
+    // The dialog shows a Spinner with existing categories and an EditText to enter a new name.
+    public void showEditCategoryDialog() {
+        // Inflate the custom layout.
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_edit_category, null);
+        final Spinner spinnerExisting = dialogView.findViewById(R.id.spinner_existing_categories);
+        final EditText etNewName = dialogView.findViewById(R.id.et_new_category_name);
+        Button btnCancel = dialogView.findViewById(R.id.btn_cancel);
+        Button btnSave = dialogView.findViewById(R.id.btn_save);
+
+        // Set up the spinner with existing category names.
+        List<String> categoryNames = new ArrayList<>(Category.getAllCategories().keySet());
+        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, categoryNames);
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerExisting.setAdapter(spinnerAdapter);
+
+        // Build the dialog.
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Edit Category");
+        builder.setView(dialogView);
+        final AlertDialog dialog = builder.create();
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+
+        btnSave.setOnClickListener(v -> {
+            String oldCategoryName = spinnerExisting.getSelectedItem().toString();
+            String newCategoryName = etNewName.getText().toString().trim();
+
+            if(newCategoryName.isEmpty()){
+                Toast.makeText(MainActivity.this, "New category name is required", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // Obtain the old category.
+            Category oldCategory = Category.valueOf(oldCategoryName);
+            // Get or create the new category.
+            Category newCategory = Category.valueOf(newCategoryName);
+
+            // Update the master expense map: for each expense in the old category,
+            // update its category to the new category.
+            if (map.containsKey(oldCategory)) {
+                List<Expense> expenseList = map.get(oldCategory);
+                for (Expense expense : expenseList) {
+                    // Assuming Expense has a setter: setCategory(Category)
+                    expense.setCategory(newCategory);
+                }
+                // Remove the old category entry and add/merge the new category.
+                map.remove(oldCategory);
+                // If the new category already exists, add expenses to its list; otherwise, create a new list.
+                map.computeIfAbsent(newCategory, k -> new ArrayList<>()).addAll(expenseList);
+                Toast.makeText(MainActivity.this, "Category updated to: " + newCategory.toString(), Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(MainActivity.this, "Selected category not found", Toast.LENGTH_SHORT).show();
+            }
+
+            refreshTotals();
+            dialog.dismiss();
+        });
+
+        dialog.show();
+    }
+
+    // Optionally, if you want to add a method for creating a new category separately:
+    public void showAddCategoryDialog() {
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_category, null);
+        final EditText etCategoryName = dialogView.findViewById(R.id.et_category_name);
+        Button btnCancel = dialogView.findViewById(R.id.btn_cancel);
+        Button btnCreate = dialogView.findViewById(R.id.btn_create); // assume dialog_add_category.xml has a create button
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Add Category");
+        builder.setView(dialogView);
+        final AlertDialog dialog = builder.create();
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+
+        btnCreate.setOnClickListener(v -> {
+            String name = etCategoryName.getText().toString().trim();
+            if (name.isEmpty()){
+                Toast.makeText(MainActivity.this, "Category name is required", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Category newCategory = Category.valueOf(name);
+            map.put(newCategory, new ArrayList<>());
+            Toast.makeText(MainActivity.this, "Category created: " + newCategory.toString(), Toast.LENGTH_SHORT).show();
+            // Optionally update your UI that lists categories.
+            dialog.dismiss();
+        });
+
+        dialog.show();
     }
 
     public void showAddEditExpenseDialog(Expense storedExpense) {

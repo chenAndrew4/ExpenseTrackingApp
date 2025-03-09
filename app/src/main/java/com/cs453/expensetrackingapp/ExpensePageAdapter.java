@@ -16,11 +16,14 @@ public class ExpensePageAdapter extends FragmentStateAdapter {
     private int pageCount; // e.g., 12 pages for 12 months
     private ExpenseDataProvider dataProvider;
 
-    public ExpensePageAdapter(@NonNull FragmentActivity fragmentActivity, int pageCount, int currentYear, ExpenseDataProvider provider) {
+    private boolean groupByCategory;
+
+    public ExpensePageAdapter(@NonNull FragmentActivity fragmentActivity, int pageCount, int currentYear, ExpenseDataProvider provider, boolean groupByCategory) {
         super(fragmentActivity);
         this.pageCount = pageCount;
         this.currentYear = currentYear;
         dataProvider = provider;
+        this.groupByCategory = groupByCategory;
     }
 
     @NonNull
@@ -35,7 +38,7 @@ public class ExpensePageAdapter extends FragmentStateAdapter {
                 return e1.getExpenseDate().compareTo(e2.getExpenseDate());
             }
         });
-        return ExpenseDynamicFragment.newInstance(filteredExpenses);
+        return ExpenseDynamicFragment.newInstance(filteredExpenses, groupByCategory);
     }
 
     @Override

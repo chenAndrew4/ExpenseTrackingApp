@@ -24,19 +24,24 @@ import android.widget.Toast;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 
-public class ExpenseDynamicFragment extends Fragment implements OnExpenseItemClickListener {
-
+public class ExpenseDynamicFragment extends Fragment implements OnExpenseItemClickListener, OnCategoryItemClickListener {
     private static final String ARG_EXPENSE_LIST = "arg_expense_list";
+    private static final String ARG_GROUP_BY_CATEGORY = "arg_group_by_category";
+
     private List<Expense> expenseList;
-    public static ExpenseDynamicFragment newInstance(List<Expense> expenseList) {
+    private boolean groupByCategory;
+
+    public static ExpenseDynamicFragment newInstance(List<Expense> expenseList, boolean groupByCategory) {
         ExpenseDynamicFragment fragment = new ExpenseDynamicFragment();
         Bundle args = new Bundle();
         args.putSerializable(ARG_EXPENSE_LIST, (Serializable) expenseList);
+        args.putBoolean(ARG_GROUP_BY_CATEGORY, groupByCategory);
         fragment.setArguments(args);
         return fragment;
     }
@@ -48,6 +53,7 @@ public class ExpenseDynamicFragment extends Fragment implements OnExpenseItemCli
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 expenseList = getArguments().getSerializable(ARG_EXPENSE_LIST, ArrayList.class);
             }
+            groupByCategory = getArguments().getBoolean(ARG_GROUP_BY_CATEGORY, false);
         }
     }
 
@@ -60,9 +66,33 @@ public class ExpenseDynamicFragment extends Fragment implements OnExpenseItemCli
         View view = inflater.inflate(R.layout.fragment_expense_dynamic, container, false);
         RecyclerView recyclerView = view.findViewById(R.id.recycler_view_expenses);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        ExpenseRecyclerAdapter adapter = new ExpenseRecyclerAdapter(expenseList, this);
-        recyclerView.setAdapter(adapter);
+
+//        ExpenseRecyclerAdapter adapter = new ExpenseRecyclerAdapter(expenseList, this);
+        if (groupByCategory) {
+            // Build a list of groups by category.
+            List<CategoryExpenseGroup> groups = groupExpensesByCategory(expenseList);
+            // Use CategoryRecyclerAdapter (which you have defined to show expandable category cards).
+            CategoryRecyclerAdapter adapter = new CategoryRecyclerAdapter(groups);
+            recyclerView.setAdapter(adapter);
+        } else {
+            // Use the flat list adapter.
+            ExpenseRecyclerAdapter adapter = new ExpenseRecyclerAdapter(expenseList, this);
+            recyclerView.setAdapter(adapter);
+        }
         return view;
+    }
+
+    // Helper method: group expenses by category.
+    private List<CategoryExpenseGroup> groupExpensesByCategory(List<Expense> expenses) {
+        Map<Category, List<Expense>> groupMap = new HashMap<>();
+        for (Expense expense : expenses) {
+            groupMap.computeIfAbsent(expense.getCategory(), k -> new ArrayList<>()).add(expense);
+        }
+        List<CategoryExpenseGroup> groups = new ArrayList<>();
+        for (Map.Entry<Category, List<Expense>> entry : groupMap.entrySet()) {
+            groups.add(new CategoryExpenseGroup(entry.getKey(), entry.getValue()));
+        }
+        return groups;
     }
 
     @Override
@@ -147,5 +177,15 @@ public class ExpenseDynamicFragment extends Fragment implements OnExpenseItemCli
             }
         });
         popup.show();
+    }
+
+    @Override
+    public void onCategoryExpenseItemClick(CategoryExpenseGroup categoryExpenseGroup, int position) {
+
+    }
+
+    @Override
+    public void onCategoryExpenseItemLongClick(CategoryExpenseGroup categoryExpenseGroup, int position, View view) {
+
     }
 }

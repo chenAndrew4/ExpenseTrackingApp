@@ -14,12 +14,15 @@ public class ExpenseDayPageAdapter extends FragmentStateAdapter {
     private int month; // 1-12
     private ExpenseDataProvider dataProvider;
 
-    public ExpenseDayPageAdapter(@NonNull FragmentActivity fragmentActivity, int daysInMonth, int year, int month, ExpenseDataProvider provider) {
+    private boolean groupByCategory;
+
+    public ExpenseDayPageAdapter(@NonNull FragmentActivity fragmentActivity, int daysInMonth, int year, int month, ExpenseDataProvider provider, boolean groupByCategory) {
         super(fragmentActivity);
         this.daysInMonth = daysInMonth;
         this.year = year;
         this.month = month;
         this.dataProvider = provider;
+        this.groupByCategory = groupByCategory;
     }
 
     @NonNull
@@ -35,7 +38,7 @@ public class ExpenseDayPageAdapter extends FragmentStateAdapter {
             }
         });
         // Reuse ExpenseDynamicFragment (which shows a list) to display expenses for that day.
-        return ExpenseDynamicFragment.newInstance(filteredExpenses);
+        return ExpenseDynamicFragment.newInstance(filteredExpenses, groupByCategory);
     }
 
     @Override

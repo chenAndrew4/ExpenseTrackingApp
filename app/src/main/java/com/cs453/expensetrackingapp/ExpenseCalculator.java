@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -115,6 +116,38 @@ public class ExpenseCalculator {
         return monthlyExpenses;
     }
 
+    public static Map<Category, List<Expense>> groupExpensesByYear(List<Expense> expenses, int year) {
+        Map<Category, List<Expense>> result = new HashMap<>();
+        for (Expense expense : expenses) {
+            if (expense.getExpenseDate().getYear() == year) {
+                result.computeIfAbsent(expense.getCategory(), k -> new ArrayList<>()).add(expense);
+            }
+        }
+        return result;
+    }
+
+    public static Map<Category, List<Expense>> groupExpensesByMonth(List<Expense> expenses, int year, int month) {
+        Map<Category, List<Expense>> result = new HashMap<>();
+        for (Expense expense : expenses) {
+            LocalDate date = expense.getExpenseDate();
+            if (date.getYear() == year && date.getMonthValue() == month) {
+                result.computeIfAbsent(expense.getCategory(), k -> new ArrayList<>()).add(expense);
+            }
+        }
+        return result;
+    }
+
+    public static Map<Category, List<Expense>> groupExpensesByDay(List<Expense> expenses, int year, int month, int day) {
+        Map<Category, List<Expense>> result = new HashMap<>();
+        for (Expense expense : expenses) {
+            LocalDate date = expense.getExpenseDate();
+            if (date.getYear() == year && date.getMonthValue() == month && date.getDayOfMonth() == day) {
+                result.computeIfAbsent(expense.getCategory(), k -> new ArrayList<>()).add(expense);
+            }
+        }
+        return result;
+    }
+
     public static List<Expense> generateFakeCurrentMonthExpenses(int count) {
         List<Expense> expenses = new ArrayList<>();
         Random random = new Random();
@@ -174,6 +207,5 @@ public class ExpenseCalculator {
             default: return number + "th";
         }
     }
-
 
 }

@@ -1,9 +1,5 @@
 package com.cs453.expensetrackingapp;
 
-import android.icu.math.BigDecimal;
-import android.transition.AutoTransition;
-import android.transition.TransitionManager;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,7 +16,6 @@ import java.util.List;
 
 public class ExpenseRecyclerAdapter extends RecyclerView.Adapter<ExpenseRecyclerAdapter.ExpenseViewHolder> {
     private List<Expense> expenseList;
-
     private OnExpenseItemClickListener listener;
 
     // Track which item is currently expanded. -1 means no item expanded.
