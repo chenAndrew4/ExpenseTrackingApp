@@ -67,7 +67,12 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-        initializeMap();
+        // initializeMap();
+        map = Prefs.loadExpenseMap(this);
+        if (map.isEmpty()) {  // for first time generate a random one
+            initializeMap();
+            Prefs.saveExpenseMap(this, map);
+        }
         getWindow().setStatusBarColor(getColor(R.color.transparent));
 
         // Set up Toolbar as ActionBar.
@@ -179,6 +184,12 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
                 }
             }
         });
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        Prefs.saveExpenseMap(this, map);
     }
 
     private void updateTotalsForDayMode(int selectedYear, int selectedMonth, int selectedDay) {
