@@ -98,7 +98,6 @@ public class ExpenseDynamicFragment extends Fragment implements OnExpenseItemCli
     @Override
     public void onExpenseItemClick(Expense expense, int position, boolean delete) {
         // Show more info about the expense (e.g., open a detail dialog or fragment)
-//        Toast.makeText(getContext(), "Clicked: " + expense.getExpenseName(), Toast.LENGTH_SHORT).show();
         RecyclerView recyclerView = getView().findViewById(R.id.recycler_view_expenses);
         if (delete) {
             if (recyclerView != null && recyclerView.getAdapter() instanceof ExpenseRecyclerAdapter) {

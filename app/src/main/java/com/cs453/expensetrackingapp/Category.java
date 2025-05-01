@@ -16,16 +16,10 @@ public class Category {
         this.name = name;
     }
 
-    /**
-     * Returns an unmodifiable view of all categories.
-     */
     public static Map<String, Category> getAllCategories() {
         return Collections.unmodifiableMap(categories);
     }
 
-    /**
-     * Creates or retrieves a category by name.
-     */
     public static Category valueOf(String name) {
         // Normalize name if needed, e.g., uppercase
         String key = name.trim().toUpperCase();

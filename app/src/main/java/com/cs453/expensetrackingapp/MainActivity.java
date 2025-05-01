@@ -1,7 +1,9 @@
 package com.cs453.expensetrackingapp;
 
 import android.app.DatePickerDialog;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -32,7 +34,6 @@ import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -69,6 +70,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
         initializeMap();
+        getWindow().setStatusBarColor(getColor(R.color.transparent));
 
         // Set up Toolbar as ActionBar.
         toolbar = findViewById(R.id.toolbar);
@@ -154,12 +156,6 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
                         } else {
                             // Day mode.
                             switchToDayMode(currentYear, selectedMonth, selectedDay);
-//                            // If selected month is current year and current month, update current day.
-//                            if (currentYear == LocalDate.now().getYear() && selectedMonth == LocalDate.now().getMonthValue()) {
-//                                selectedDay = LocalDate.now().getDayOfMonth();
-//                            } else {
-//                                currentDay = 1;
-//                            }
                             viewPager.setCurrentItem(selectedDay - 1, false);
                         }
                     }, defaultYear, defaultMonth, defaultDay);
@@ -191,7 +187,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
         // top row shows monthly total for the selected month.
         String monthName = new DateFormatSymbols().getShortMonths()[selectedMonth - 1];
         toolbar.setTitle(monthName + " :\n$" + ExpenseCalculator.getTotalCostByMonth(map, selectedYear, selectedMonth).setScale(2, RoundingMode.HALF_UP).toString());
-        tvTotalBottom.setText( ExpenseCalculator.getOrdinal(selectedDay)  + " Total: $" + ExpenseCalculator.getTotalCostByDate(map, selectedYear, selectedMonth, selectedDay).setScale(2, RoundingMode.HALF_UP).toString());
+        tvTotalBottom.setText(ExpenseCalculator.getOrdinal(selectedDay) + " Total: $" + ExpenseCalculator.getTotalCostByDate(map, selectedYear, selectedMonth, selectedDay).setScale(2, RoundingMode.HALF_UP).toString());
         tvAverageBottom.setText("Category Average: $" + ExpenseCalculator.getDayCategoryAverageCost(map, selectedYear, selectedMonth, selectedDay).setScale(2, RoundingMode.HALF_UP).toString());
     }
 
@@ -243,7 +239,6 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
         currentDay = LocalDate.now().getDayOfMonth();
         viewPager.setCurrentItem(currentDay - 1, false);
         updateTotalsForDayMode(year, month, day);
-//        updateMonthPickerButton(year, selectedMonth);
     }
 
     private void updateMonthPickerButton(int year, int month, int day) {
@@ -295,7 +290,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
                 // Hide the back icon.
                 Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
                 tvPickMode.setText("Month");
-                tvPickMode.setCompoundDrawablesRelativeWithIntrinsicBounds(null, monthIcon,  null, null);
+                tvPickMode.setCompoundDrawablesRelativeWithIntrinsicBounds(null, monthIcon, null, null);
                 updateMonthPickerButton(currentYear, selectedMonth, currentDay);
                 updateTotalsForMonthMode(currentYear, selectedMonth);
                 invalidateOptionsMenu();
@@ -315,7 +310,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
                 // Hide the back icon.
                 Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
                 tvPickMode.setText("Month");
-                tvPickMode.setCompoundDrawablesRelativeWithIntrinsicBounds(null, monthIcon,  null, null);
+                tvPickMode.setCompoundDrawablesRelativeWithIntrinsicBounds(null, monthIcon, null, null);
                 updateMonthPickerButton(currentYear, selectedMonth, currentDay);
                 updateTotalsForMonthMode(currentYear, selectedMonth);
             } else {
@@ -339,7 +334,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
                 // Hide the back icon.
                 Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
                 tvPickMode.setText("Month");
-                tvPickMode.setCompoundDrawablesRelativeWithIntrinsicBounds(null, monthIcon,  null, null);
+                tvPickMode.setCompoundDrawablesRelativeWithIntrinsicBounds(null, monthIcon, null, null);
                 updateMonthPickerButton(currentYear, selectedMonth, currentDay);
                 updateTotalsForMonthMode(currentYear, selectedMonth);
             } else {
@@ -347,7 +342,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
                 // Hide the back icon.
                 Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
                 tvPickMode.setText("Day");
-                tvPickMode.setCompoundDrawablesRelativeWithIntrinsicBounds(null, dayIcon,  null, null);
+                tvPickMode.setCompoundDrawablesRelativeWithIntrinsicBounds(null, dayIcon, null, null);
                 updateMonthPickerButton(currentYear, selectedMonth, currentDay);
                 updateTotalsForDayMode(currentYear, selectedMonth, selectedDay);
             }
@@ -393,7 +388,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
             String oldCategoryName = spinnerExisting.getSelectedItem().toString();
             String newCategoryName = etNewName.getText().toString().trim();
 
-            if(newCategoryName.isEmpty()){
+            if (newCategoryName.isEmpty()) {
                 Toast.makeText(MainActivity.this, "New category name is required", Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -427,7 +422,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
         dialog.show();
     }
 
-    // Optionally, if you want to add a method for creating a new category separately:
+    //add a method for creating a new category separately:
     public void showAddCategoryDialog() {
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_category, null);
         final EditText etCategoryName = dialogView.findViewById(R.id.et_category_name);
@@ -443,7 +438,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
 
         btnCreate.setOnClickListener(v -> {
             String name = etCategoryName.getText().toString().trim();
-            if (name.isEmpty()){
+            if (name.isEmpty()) {
                 Toast.makeText(MainActivity.this, "Category name is required", Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -482,7 +477,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
 
         // Determine the default date.
         final LocalDate defaultDate = (storedExpense != null) ? storedExpense.getExpenseDate() : LocalDate.now();
-        final LocalDate[] selectedDate = { defaultDate };
+        final LocalDate[] selectedDate = {defaultDate};
         btnPickDate.setText(defaultDate.toString());
 
         btnPickDate.setOnClickListener(v -> {
@@ -550,8 +545,6 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
                 storedExpense.setExpenseDate(selectedDate[0]);
                 storedExpense.setCategory(Category.valueOf(categoryStr));
                 expense = storedExpense;
-                // If the category has changed, you might need to move the expense between lists in your map.
-                // For simplicity, assume the expense reference remains in the map.
             }
 
             // Refresh UI
@@ -570,76 +563,6 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
             dialog.dismiss();
         });
         dialog.show();
-//        // Inflate custom view.
-//        View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_expense, null);
-//
-//        // Get references.
-//        EditText etName = dialogView.findViewById(R.id.et_expense_name);
-//        EditText etCost = dialogView.findViewById(R.id.et_expense_cost);
-//        EditText etReason = dialogView.findViewById(R.id.et_reason);
-//        EditText etNotes = dialogView.findViewById(R.id.et_notes);
-//        Button btnPickDate = dialogView.findViewById(R.id.btn_pick_date);
-//        Spinner spinnerCategory = dialogView.findViewById(R.id.spinner_category);
-//        Button btnCancel = dialogView.findViewById(R.id.btn_cancel);
-//        Button btnCreate = dialogView.findViewById(R.id.btn_create);
-//
-//        // Setup the category spinner.
-//        List<String> categoryNames = new ArrayList<>(Category.getAllCategories().keySet());
-//        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, categoryNames);
-//        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-//        spinnerCategory.setAdapter(spinnerAdapter);
-//
-//        // Setup date picker: default to today.
-//        final LocalDate[] selectedDate = {LocalDate.now()};
-//        btnPickDate.setText(selectedDate[0].toString());
-//        btnPickDate.setOnClickListener(v -> {
-//            Calendar c = Calendar.getInstance();
-//            DatePickerDialog datePickerDialog = new DatePickerDialog(MainActivity.this,
-//                    (view, year, month, dayOfMonth) -> {
-//                        selectedDate[0] = LocalDate.of(year, month + 1, dayOfMonth);
-//                        btnPickDate.setText(selectedDate[0].toString());
-//                    },
-//                    c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
-//            datePickerDialog.show();
-//        });
-//
-//        // Build the dialog.
-//        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-//        builder.setView(dialogView);
-//        AlertDialog dialog = builder.create();
-//
-//        // Cancel button.
-//        btnCancel.setOnClickListener(v -> dialog.dismiss());
-//
-//        // Create button.
-//        btnCreate.setOnClickListener(v -> {
-//            String name = etName.getText().toString().trim();
-//            String costStr = etCost.getText().toString().trim();
-//            String reason = etReason.getText().toString().trim();
-//            String notes = etNotes.getText().toString().trim();
-//            String categoryName = spinnerCategory.getSelectedItem().toString();
-//            if(name.isEmpty() || costStr.isEmpty()){
-//                Toast.makeText(MainActivity.this, "Expense name and cost are required", Toast.LENGTH_SHORT).show();
-//                return;
-//            }
-//            BigDecimal cost = new BigDecimal(costStr);
-//            // Create expense.
-//            Expense expense = new Expense(selectedDate[0], name, Category.valueOf(categoryName), cost, reason, notes);
-//            // Add expense to your data map (here we add it under its category; you may need to adjust how you update your data source).
-//            map.computeIfAbsent(Category.valueOf(categoryName), k -> new ArrayList<>()).add(expense);
-//            // Optionally, update your UI (e.g., refresh the current fragment/adapters).
-//            if(tvPickMode.getText().toString().trim().equalsIgnoreCase("Month Mode")){
-//                int newPageCount = (currentYear == LocalDate.now().getYear()) ? selectedMonth : 12;
-//                setMonthMode(newPageCount, currentYear, selectedMonth);
-//                viewPager.setCurrentItem(selectedMonth, false);
-//            } else {
-//                switchToDayMode(currentYear, selectedMonth, selectedDate[0].getDayOfMonth());
-//                viewPager.setCurrentItem(selectedDate[0].getDayOfMonth() - 1,false);
-//            }
-//            Toast.makeText(MainActivity.this, "Expense created", Toast.LENGTH_SHORT).show();
-//            dialog.dismiss();
-//        });
-//        dialog.show();
     }
 
     @Override
@@ -679,7 +602,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
     }
 
     public void refreshTotals() {
-        // Depending on your current mode, recalc totals.
+        // Depending on your current mode, recalculate totals.
         if (tvPickMode.getText().toString().trim().equalsIgnoreCase("Month")) {
             updateTotalsForMonthMode(currentYear, selectedMonth);
         } else {
@@ -689,147 +612,3 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
 
     }
 }
-
-
-//public class MainActivity extends AppCompatActivity implements ExpenseDataProvider {
-//    private Map<Category, List<Expense>> map;
-//    private ViewPager2 viewPager;
-//    private ExpensePageAdapter expensePageAdapter;
-//    private int currentYear = LocalDate.now().getYear();
-//    private Button btnMonthPicker;
-//    private TabLayoutMediator tabMediator;
-//
-//    private TextView tvPickAMonth;
-//
-//    private TabLayout tabLayout;
-//
-//    @Override
-//    protected void onCreate(Bundle savedInstanceState) {
-//        super.onCreate(savedInstanceState);
-//        EdgeToEdge.enable(this);
-//        setContentView(R.layout.activity_main);
-//        initializeMap();
-//
-//        viewPager = findViewById(R.id.view_pager_expenses);
-//        btnMonthPicker = findViewById(R.id.btn_month_picker);
-//
-//        // Determine initial settings based on current date.
-//        int currentMonth = LocalDate.now().getMonthValue(); // 1 to 12
-//        currentYear = LocalDate.now().getYear();
-//        String[] monthsArray = new DateFormatSymbols().getMonths();
-//        String currentMonthName = monthsArray[currentMonth - 1];
-//        btnMonthPicker.setText(currentYear + " - " + currentMonthName);
-//
-//        // If current year is selected, use currentMonth pages; otherwise, 12 pages.
-//        int pageCount = currentMonth;
-//        expensePageAdapter = new ExpensePageAdapter(this, pageCount, currentYear, this);
-//        viewPager.setAdapter(expensePageAdapter);
-//        viewPager.setCurrentItem(currentMonth - 1, false);
-//
-//        // Attach TabLayoutMediator.
-//        tabLayout = findViewById(R.id.tab_layout);
-//        tabMediator = new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
-//            // Use full month name.
-//            tab.setText(monthsArray[position]);
-//        });
-//        tabMediator.attach();
-//
-//        // Update btnMonthPicker click listener to show DatePickerDialog.
-//        btnMonthPicker.setOnClickListener(v -> {
-//            Calendar c = Calendar.getInstance();
-//            int defaultYear = c.get(Calendar.YEAR);
-//            int defaultMonth = c.get(Calendar.MONTH); // 0-based
-//            int defaultDay = c.get(Calendar.DAY_OF_MONTH);
-//            DatePickerDialog datePickerDialog = new DatePickerDialog(MainActivity.this,
-//                    (view, selectedYear, selectedMonth, selectedDay) -> {
-//                        // Update the button text.
-//                        btnMonthPicker.setText(selectedYear + " - " + monthsArray[selectedMonth]);
-//                        // Update currentYear.
-//                        currentYear = selectedYear;
-//                        // Determine page count: if selected year is earlier than current, show 12 months; if current, only up to current month.
-//                        int newPageCount = (selectedYear < LocalDate.now().getYear())
-//                                ? 12 : LocalDate.now().getMonthValue();
-//                        // Recreate adapter with new page count and year.
-//                        expensePageAdapter = new ExpensePageAdapter(MainActivity.this, newPageCount, currentYear, MainActivity.this);
-//                        viewPager.setAdapter(expensePageAdapter);
-//                        // Update current item to the selected month (0-indexed).
-//                        viewPager.setCurrentItem(selectedMonth, false);
-//                        // Detach and reattach TabLayoutMediator to reflect changes.
-//                        tabMediator.detach();
-//                        tabMediator = new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
-//                            tab.setText(monthsArray[position]);
-//                        });
-//                        tabMediator.attach();
-//                    }, defaultYear, defaultMonth, defaultDay);
-//            datePickerDialog.show();
-//        });
-//
-//        // Update button text when swiping pages.
-//        viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
-//            @Override
-//            public void onPageSelected(int position) {
-//                // Update the button text to reflect the currently visible tab.
-//                btnMonthPicker.setText(currentYear + " - " + monthsArray[position]);
-//            }
-//        });
-//
-//        tvPickAMonth = findViewById(R.id.tv_pick_a_month);
-//        tvPickAMonth.setOnClickListener(new View.OnClickListener() {
-//            @Override
-//            public void onClick(View v) {
-//                String currentText = tvPickAMonth.getText().toString().trim();
-//                if (currentText.equalsIgnoreCase("Pick a month")) {
-//                    tvPickAMonth.setText("Pick a day");
-//                    btnMonthPicker.setText(LocalDate.now().getDayOfMonth() + " - " + currentMonthName + " - " + currentYear);
-//                } else {
-//                    tvPickAMonth.setText("Pick a month");
-//                    btnMonthPicker.setText(currentYear + " - " + currentMonthName);
-//                }
-//            }
-//        });
-//
-//    }
-//
-//    public void initializeMap() {
-//        map = new HashMap<>();
-//        // Get the preloaded categories from our Category class.
-//        List<Category> categories = new ArrayList<>(Category.getAllCategories().values());
-//        Random random = new Random();
-//
-//        // Generate 600 fake expenses.
-//        for (int i = 0; i < 600; i++) {
-//            // Pick a random category.
-//            Category category = categories.get(random.nextInt(categories.size()));
-//
-//            // Randomly choose a year: 2024 or 2025.
-//            int year = random.nextBoolean() ? 2024 : 2025;
-//            // Random month between 1 and 12.
-//            int month = random.nextInt(12) + 1;
-//            // Random day between 1 and 28 (for simplicity across all months).
-//            int day = random.nextInt(28) + 1;
-//            LocalDate expenseDate = LocalDate.of(year, month, day);
-//
-//            // Create expense details.
-//            String expenseName = "Expense " + (i + 1);
-//            // Generate a cost between 10 and 100.
-//            BigDecimal cost = BigDecimal.valueOf(10 + random.nextDouble() * 90);
-//            String reason = "Reason " + (i + 1);
-//            String notes = "Notes for expense " + (i + 1);
-//
-//            Expense expense = new Expense(expenseDate, expenseName, category, cost, reason, notes);
-//
-//            // Add the expense to the list corresponding to its category.
-//            map.computeIfAbsent(category, k -> new ArrayList<>()).add(expense);
-//        }
-//    }
-//
-//    @Override
-//    public List<Expense> getExpensesForMonth(int year, int month) {
-//        return ExpenseCalculator.getExpensesByMonth(map, year, month);
-//    }
-//
-//    @Override
-//    public List<Expense> getExpensesForDay(int year, int month, int day) {
-//        return ExpenseCalculator.getExpensesByDate(map, year, month, day);
-//    }
-//}
