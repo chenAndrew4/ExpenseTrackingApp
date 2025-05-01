@@ -14,13 +14,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import android.view.Gravity;
 import android.view.LayoutInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.PopupMenu;
-import android.widget.PopupWindow;
-import android.widget.TextView;
-import android.widget.Toast;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -98,7 +94,7 @@ public class ExpenseDynamicFragment extends Fragment implements OnExpenseItemCli
     @Override
     public void onExpenseItemClick(Expense expense, int position, boolean delete) {
         // Show more info about the expense (e.g., open a detail dialog or fragment)
-        RecyclerView recyclerView = getView().findViewById(R.id.recycler_view_expenses);
+        RecyclerView recyclerView = requireView().findViewById(R.id.recycler_view_expenses);
         if (delete) {
             if (recyclerView != null && recyclerView.getAdapter() instanceof ExpenseRecyclerAdapter) {
                 ((ExpenseRecyclerAdapter) recyclerView.getAdapter()).removeItem(position);
@@ -137,43 +133,40 @@ public class ExpenseDynamicFragment extends Fragment implements OnExpenseItemCli
         PopupMenu popup = new PopupMenu(getContext(), view);
         popup.setGravity(Gravity.CENTER);
         popup.getMenuInflater().inflate(R.menu.menu_expense_options, popup.getMenu());
-        popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-            @Override
-            public boolean onMenuItemClick(MenuItem item) {
-                if (item.getItemId() == R.id.action_delete) {
-                    // Remove the expense item
-                    // You could call adapter.removeItem(position) here.
-                    ((ExpenseRecyclerAdapter) Objects.requireNonNull(((RecyclerView) view.getParent()).getAdapter())).removeItem(position);
-                    // Remove the expense from the data source (map) maintained in MainActivity.
-                    if (getActivity() instanceof MainActivity) {
-                        MainActivity mainActivity = (MainActivity) getActivity();
-                        // Loop through each category list in the map and remove the expense.
-                        for (Map.Entry<Category, List<Expense>> entry : mainActivity.getExpenseMap().entrySet()) {
-                            if (entry.getValue().remove(expense)) {
-                                break;
-                            }
+        popup.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_delete) {
+                // Remove the expense item
+                // You could call adapter.removeItem(position) here.
+                ((ExpenseRecyclerAdapter) Objects.requireNonNull(((RecyclerView) view.getParent()).getAdapter())).removeItem(position);
+                // Remove the expense from the data source (map) maintained in MainActivity.
+                if (getActivity() instanceof MainActivity) {
+                    MainActivity mainActivity = (MainActivity) getActivity();
+                    // Loop through each category list in the map and remove the expense.
+                    for (Map.Entry<Category, List<Expense>> entry : mainActivity.getExpenseMap().entrySet()) {
+                        if (entry.getValue().remove(expense)) {
+                            break;
                         }
-                        // Refresh the totals after deletion.
-                        mainActivity.refreshTotals();
                     }
-                        return true;
-                } else if (item.getItemId() == R.id.action_edit) {
-                    // Handle edit action
-                    if (getActivity() instanceof MainActivity) {
-                        MainActivity mainActivity = (MainActivity) getActivity();
-                        // Loop through each category list in the map and remove the expense.
-                        for (Map.Entry<Category, List<Expense>> entry : mainActivity.getExpenseMap().entrySet()) {
-                            if (entry.getValue().contains(expense)) {
-                                mainActivity.showAddEditExpenseDialog(expense);
-                                return true;
-                            }
-                        }
-                        mainActivity.showAddEditExpenseDialog(null);
-                    }
-
+                    // Refresh the totals after deletion.
+                    mainActivity.refreshTotals();
                 }
-                return false;
+                    return true;
+            } else if (item.getItemId() == R.id.action_edit) {
+                // Handle edit action
+                if (getActivity() instanceof MainActivity) {
+                    MainActivity mainActivity = (MainActivity) getActivity();
+                    // Loop through each category list in the map and remove the expense.
+                    for (Map.Entry<Category, List<Expense>> entry : mainActivity.getExpenseMap().entrySet()) {
+                        if (entry.getValue().contains(expense)) {
+                            mainActivity.showAddEditExpenseDialog(expense);
+                            return true;
+                        }
+                    }
+                    mainActivity.showAddEditExpenseDialog(null);
+                }
+
             }
+            return false;
         });
         popup.show();
     }

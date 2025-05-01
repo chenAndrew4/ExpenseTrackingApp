@@ -1,9 +1,7 @@
 package com.cs453.expensetrackingapp;
 
 import android.app.DatePickerDialog;
-import android.graphics.Color;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -54,7 +52,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
     // Selected year and month for which we display data.
     private int currentYear = LocalDate.now().getYear();
     private int selectedMonth = LocalDate.now().getMonthValue();
-    private int currentMonth = LocalDate.now().getMonthValue();
+    private final int currentMonth = LocalDate.now().getMonthValue();
     // For Day mode, we need the current day (if applicable)
     private int currentDay = LocalDate.now().getDayOfMonth();
     private int selectedDay = LocalDate.now().getDayOfMonth();
@@ -402,6 +400,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
             // update its category to the new category.
             if (map.containsKey(oldCategory)) {
                 List<Expense> expenseList = map.get(oldCategory);
+                assert expenseList != null;
                 for (Expense expense : expenseList) {
                     // Assuming Expense has a setter: setCategory(Category)
                     expense.setCategory(newCategory);
@@ -481,7 +480,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
         btnPickDate.setText(defaultDate.toString());
 
         btnPickDate.setOnClickListener(v -> {
-            Calendar c = Calendar.getInstance();
+//            Calendar c = Calendar.getInstance();
             // Use stored expense date if available; otherwise, use today's date.
             int year = selectedDate[0].getYear();
             int month = selectedDate[0].getMonthValue() - 1; // DatePickerDialog expects 0-based month
@@ -544,7 +543,7 @@ public class MainActivity extends AppCompatActivity implements ExpenseDataProvid
                 storedExpense.setNotes(notes);
                 storedExpense.setExpenseDate(selectedDate[0]);
                 storedExpense.setCategory(Category.valueOf(categoryStr));
-                expense = storedExpense;
+//                expense = storedExpense;
             }
 
             // Refresh UI

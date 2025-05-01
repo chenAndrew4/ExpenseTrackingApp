@@ -30,12 +30,8 @@ public class ExpensePageAdapter extends FragmentStateAdapter {
         // Assume position 0 is January, position 11 is December.
         int month = position + 1;
         List<Expense> filteredExpenses = dataProvider.getExpensesForMonth(currentYear, month);
-        filteredExpenses.sort(new Comparator<Expense>() { // sorting by date, increasing order
-            @Override
-            public int compare(Expense e1, Expense e2) {
-                return e1.getExpenseDate().compareTo(e2.getExpenseDate());
-            }
-        });
+        // sorting by date, increasing order
+        filteredExpenses.sort((e1, e2) -> e1.getExpenseDate().compareTo(e2.getExpenseDate()));
         return ExpenseDynamicFragment.newInstance(filteredExpenses, groupByCategory);
     }
 
